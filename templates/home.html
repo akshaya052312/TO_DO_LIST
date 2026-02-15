@@ -1,0 +1,268 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TODO LIST - Home</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <style>
+
+        /* Background using mint + peach */
+        body{
+            background: linear-gradient(135deg, #bed3c3, #ebaca2);
+            min-height: 100vh;
+        }
+
+        /* Top title bar */
+        .title-bar{
+            background-color: #212e53;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        h4, h5{
+            color: #212e53;
+            font-weight: bold;
+        }
+
+        .text-muted{
+            color: #4a919e !important;
+        }
+
+        /* Input styling */
+        .form-control{
+            padding: 1.375rem .75rem !important;
+            border: 2px solid #4a919e;
+            border-radius: 10px;
+        }
+
+        .form-control:focus{
+            border-color: #212e53;
+            box-shadow: 0 0 6px rgba(33,46,83,0.3);
+        }
+
+        /* Task containers */
+        .task-container{
+            height: 450px;
+            overflow-y: auto;
+        }
+
+        .add-form{
+            position: fixed;
+            bottom: 30px;
+            width: 500px;
+        }
+
+        /* Cards */
+        .card{
+            border-left: 6px solid #4a919e;
+            border-radius: 12px;
+            background-color: white;
+            transition: 0.2s;
+        }
+
+        .card:hover{
+            box-shadow: 0 6px 16px rgba(33,46,83,0.25);
+            transform: translateY(-2px);
+        }
+
+        /* Add button */
+        .btn-primary{
+            background-color: #4a919e;
+            border-color: #4a919e;
+        }
+
+        .btn-primary:hover{
+            background-color: #212e53;
+            border-color: #212e53;
+        }
+
+        /* Done button (mint) */
+        .btn-success{
+            background-color: #bed3c3;
+            border-color: #bed3c3;
+            color: #212e53;
+        }
+
+        .btn-success:hover{
+            background-color: #4a919e;
+            color: white;
+        }
+
+        /* Undo button (peach) */
+        .btn-warning{
+            background-color: #ebaca2;
+            border-color: #ebaca2;
+            color: #212e53;
+        }
+
+        .btn-warning:hover{
+            background-color: #ce6a6b;
+            color: white;
+        }
+
+        /* Delete button (coral) */
+        .btn-danger{
+            background-color: #ce6a6b;
+            border-color: #ce6a6b;
+        }
+
+        .btn-danger:hover{
+            background-color: #212e53;
+        }
+
+        /* Alerts */
+        .alert-info{
+            background-color: #bed3c3;
+            color: #212e53;
+        }
+
+        .alert-secondary{
+            background-color: #ebaca2;
+            color: #212e53;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar{
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb{
+            background: #4a919e;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover{
+            background: #212e53;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Title Bar -->
+    <div class="title-bar">
+        <h3>ToDo App</h3>
+    </div>
+
+    <div class="row">
+
+        <!-- Pending Tasks -->
+        <div class="col-md-7">
+
+            <h4>My Day</h4>
+            <p class="text-muted">{% now "jS F Y" %}</p>
+
+            <div class="task-container">
+
+                {% for task in tasks %}
+                <div class="card m-2">
+                    <div class="card-body">
+
+                        {{ task.task }}
+
+                        <span class="float-end">
+
+                            <a href="{% url 'mark_as_done' task.pk %}" class="btn btn-success btn-sm">
+                                <i class="fa fa-check"></i>
+                            </a>
+
+                            <a href="{% url 'delete_task' task.pk %}" class="btn btn-danger btn-sm">
+                                <i class="fa fa-trash"></i>
+                            </a>
+
+                            <a href="{% url 'edit_task' task.pk %}" class="btn btn-primary btn-sm">
+                                <i class="fa fa-pencil"></i>
+                            </a>
+
+                        </span>
+
+                    </div>
+                </div>
+
+                {% empty %}
+                <div class="alert alert-info">
+                    No tasks yet. Add your first task.
+                </div>
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- Completed Tasks -->
+        <div class="col-md-5">
+
+            <h5>Completed Tasks</h5>
+
+            {% for task in completed_tasks %}
+            <div class="card m-2" style="border-left-color:#ce6a6b;">
+                <div class="card-body">
+
+                    {{ task.task }}
+
+                    <span class="float-end">
+
+                        <a href="{% url 'mark_as_undone' task.pk %}" class="btn btn-warning btn-sm">
+                            <i class="fa fa-undo"></i>
+                        </a>
+
+                    </span>
+
+                </div>
+            </div>
+
+            {% empty %}
+            <div class="alert alert-secondary">
+                No completed tasks yet.
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- Add Task Form -->
+    <div class="add-form">
+
+        <form action="{% url 'addTask' %}" method="POST">
+            {% csrf_token %}
+
+            <div class="input-group">
+
+                <input type="text"
+                       name="task"
+                       class="form-control"
+                       placeholder="Add a task"
+                       required>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa fa-plus"></i> Add
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>
